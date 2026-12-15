@@ -284,6 +284,30 @@
     </svg>
     <span>Your move, partner.</span>`;
   document.body.appendChild(pawn);
+  // On phones: a firm swipe up "pushes the pawn" up the board, e2 to e4
+  let swipe = null;
+  window.addEventListener(
+    "touchstart",
+    (e) => {
+      const t = e.touches[0];
+      swipe = e.touches.length === 1 ? { x: t.clientX, y: t.clientY, at: performance.now() } : null;
+    },
+    { passive: true }
+  );
+  window.addEventListener(
+    "touchend",
+    (e) => {
+      if (!swipe) return;
+      const t = e.changedTouches[0];
+      const dx = t.clientX - swipe.x;
+      const dy = t.clientY - swipe.y;
+      const quick = performance.now() - swipe.at < 900;
+      swipe = null;
+      if (quick && dy < -Math.min(180, innerHeight * 0.22) && Math.abs(dx) < Math.abs(dy) * 0.5) showPawn();
+    },
+    { passive: true }
+  );
+
   let pawnTimer;
   function showPawn() {
     if (duel.busy()) return;
