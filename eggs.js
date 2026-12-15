@@ -35,30 +35,77 @@
     }
   });
 
-  const board = {
+  const DB = {
+    url: "https://fabpqazgkjwfnszqppld.supabase.co/rest/v1/quickdraw_scores",
+    key: "sb_publishable_byHAISvB1h5LYGDjjSKNng_RiMUdCtP",
+  };
+  const MIN_MS = 120;
+
+  async function api(query, opts = {}) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 5000);
+    try {
+      const res = await fetch(DB.url + query, {
+        ...opts,
+        signal: ctrl.signal,
+        headers: { apikey: DB.key, "Content-Type": "application/json", ...(opts.headers || {}) },
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return res.json();
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  const local = {
     key: "ff-quickdraw-top10",
     load() {
       try {
         const list = JSON.parse(localStorage.getItem(this.key));
-        return Array.isArray(list) ? list : [];
+        return Array.isArray(list) ? list.map((e) => ({ id: "local-" + e.at, ...e })) : [];
       } catch {
         return [];
       }
     },
-    save(list) {
-      try {
-        localStorage.setItem(this.key, JSON.stringify(list));
-      } catch {}
-    },
-    qualifies(ms) {
-      const list = this.load();
-      return list.length < 10 || ms < list[list.length - 1].ms;
-    },
     add(name, ms) {
       const entry = { name, ms, at: Date.now() };
       const list = [...this.load(), entry].sort((a, b) => a.ms - b.ms).slice(0, 10);
-      this.save(list);
-      return entry.at;
+      try {
+        localStorage.setItem(this.key, JSON.stringify(list.map(({ name, ms, at }) => ({ name, ms, at }))));
+      } catch {}
+      return "local-" + entry.at;
+    },
+  };
+
+  const board = {
+    online: true,
+    async load() {
+      try {
+        const rows = await api("?select=id,name,ms&order=ms.asc,created_at.asc&limit=10");
+        this.online = true;
+        return rows;
+      } catch {
+        this.online = false;
+        return local.load();
+      }
+    },
+    async add(name, ms) {
+      if (this.online) {
+        try {
+          const rows = await api("", {
+            method: "POST",
+            headers: { Prefer: "return=representation" },
+            body: JSON.stringify({ name, ms }),
+          });
+          return rows[0].id;
+        } catch {
+          this.online = false;
+        }
+      }
+      return local.add(name, ms);
+    },
+    qualifies(ms, entries) {
+      return ms >= MIN_MS && (entries.length < 10 || ms < entries[entries.length - 1].ms);
     },
   };
 
@@ -114,6 +161,8 @@
     let state = "idle";
     let t0 = 0;
     let lastMs = 0;
+    let roundId = 0;
+    const heading = el.querySelector(".board h2");
     let timers = [];
     const later = (fn, ms) => timers.push(setTimeout(fn, ms));
     const clear = () => {
@@ -141,6 +190,7 @@
 
     function round() {
       clear();
+      roundId++;
       panel.hidden = true;
       btn.hidden = true;
       msg.hidden = false;
@@ -173,15 +223,28 @@
       FF.sfx.shot();
       btn.hidden = true;
       time.textContent = lastMs + " ms";
-      title.textContent = rank(lastMs);
-      const top = board.qualifies(lastMs);
-      form.hidden = !top;
-      renderBoard();
+      title.textContent = lastMs < MIN_MS ? "Suspiciously quick, stranger." : rank(lastMs);
+      form.hidden = true;
       panel.hidden = false;
-      if (top) {
-        input.value = "";
-        setTimeout(() => input.focus(), 50);
-      }
+      const myRound = ++roundId;
+      showLoading();
+      board.load().then((entries) => {
+        if (myRound !== roundId) return;
+        renderBoard(entries);
+        if (board.qualifies(lastMs, entries)) {
+          form.hidden = false;
+          input.value = "";
+          setTimeout(() => input.focus(), 50);
+        }
+      });
+    }
+
+    function showLoading() {
+      list.textContent = "";
+      const li = document.createElement("li");
+      li.className = "empty";
+      li.textContent = "Checkin' the ledger...";
+      list.appendChild(li);
     }
 
     function end(kind) {
@@ -198,13 +261,15 @@
       time.textContent = text[0];
       title.textContent = text[1];
       form.hidden = true;
-      renderBoard();
       panel.hidden = false;
+      const myRound = ++roundId;
+      showLoading();
+      board.load().then((entries) => myRound === roundId && renderBoard(entries));
     }
 
-    function renderBoard(highlight) {
+    function renderBoard(entries, highlight) {
       list.textContent = "";
-      const entries = board.load();
+      heading.textContent = board.online ? "Fastest guns" : "Fastest guns (this browser)";
       if (!entries.length) {
         const li = document.createElement("li");
         li.className = "empty";
@@ -214,7 +279,7 @@
       }
       entries.forEach((e, i) => {
         const li = document.createElement("li");
-        if (e.at === highlight) li.className = "me";
+        if (highlight && e.id === highlight) li.className = "me";
         [String(i + 1), e.name, e.ms + " ms"].forEach((t) => {
           const s = document.createElement("span");
           s.textContent = t;
@@ -234,12 +299,22 @@
       if (e.detail === 0) hit(performance.now());
     });
 
-    form.addEventListener("submit", (e) => {
+    let signing = false;
+    form.addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (signing) return;
+      signing = true;
+      const myRound = roundId;
       const name = input.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 3) || "???";
-      const id = board.add(name, lastMs);
       form.hidden = true;
-      renderBoard(id);
+      showLoading();
+      try {
+        const id = await board.add(name, lastMs);
+        const entries = await board.load();
+        if (myRound === roundId) renderBoard(entries, id);
+      } finally {
+        signing = false;
+      }
     });
     input.addEventListener("input", () => {
       input.value = input.value.toUpperCase().replace(/[^A-Z0-9]/g, "");

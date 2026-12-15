@@ -1,0 +1,18 @@
+name: Keep leaderboard awake
+
+on:
+  schedule:
+    - cron: "17 9 */3 * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Read the top score
+        run: |
+          curl --fail --silent --show-error \
+            "https://fabpqazgkjwfnszqppld.supabase.co/rest/v1/quickdraw_scores?select=ms&limit=1" \
+            -H "apikey: sb_publishable_byHAISvB1h5LYGDjjSKNng_RiMUdCtP"
+          echo
+          echo "Ledger is awake."
