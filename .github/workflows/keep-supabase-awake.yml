@@ -1,0 +1,20 @@
+# Supabase pauses free projects after about a week without database activity.
+# This reads the quick-draw ledger every 3 days so the leaderboard never goes to sleep.
+name: Keep leaderboard awake
+
+on:
+  schedule:
+    - cron: "17 9 */3 * *" # 09:17 UTC every third day
+  workflow_dispatch: # lets you run it by hand from the Actions tab
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Read the top score
+        run: |
+          curl --fail --silent --show-error \
+            "https://fabpqazgkjwfnszqppld.supabase.co/rest/v1/quickdraw_scores?select=ms&limit=1" \
+            -H "apikey: sb_publishable_byHAISvB1h5LYGDjjSKNng_RiMUdCtP"
+          echo
+          echo "Ledger is awake."
