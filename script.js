@@ -32,6 +32,28 @@
     mark.classList.add("show");
     soundBtn.classList.add("show");
     if (!reduced) scheduleFlicker();
+    window.FF.ready = true;
+    document.dispatchEvent(new Event("ff:ready"));
+  }
+
+  function setLine(text, ellipsis) {
+    typeEl.textContent = "";
+    line.setAttribute("aria-label", text);
+    [...text].forEach((c, i) => {
+      const s = document.createElement("span");
+      s.className = ellipsis && c === "." ? "ch dot" : "ch";
+      s.textContent = c;
+      s.style.animationDelay = i * 60 + "ms";
+      typeEl.appendChild(s);
+    });
+    if (ellipsis) {
+      setTimeout(() => {
+        typeEl.querySelectorAll(".dot").forEach((d) => {
+          d.style.animationDelay = "";
+          d.classList.add("pulse");
+        });
+      }, text.length * 60 + 1200);
+    }
   }
 
   function scheduleFlicker() {
@@ -78,11 +100,13 @@
     };
   }
 
-  const gustAt = (now) => 1 + Math.max(0, Math.sin(now / 5000)) * 1.8;
+  let gustBoost = 0;
+  const gustAt = (now) => 1 + Math.max(0, Math.sin(now / 5000)) * 1.8 + gustBoost;
 
   function draw(now) {
     ctx.clearRect(0, 0, W, H);
     const gust = gustAt(now);
+    gustBoost *= 0.996;
 
     for (let i = 0; i < motes.length; i++) {
       const m = motes[i];
@@ -100,6 +124,8 @@
 
   const soundBtn = document.getElementById("sound");
   let audio = null;
+  let bellHold = false;
+  const soundOn = () => !!audio && soundBtn.getAttribute("aria-pressed") === "true";
 
   function noiseBuffer(ac, seconds) {
     const buf = ac.createBuffer(1, ac.sampleRate * seconds, ac.sampleRate);
@@ -215,6 +241,10 @@
 
   function tollBells() {
     if (!audio || audio.ac.state !== "running") return;
+    if (bellHold) {
+      audio.bellTimer = setTimeout(tollBells, 10000);
+      return;
+    }
     const now = audio.ac.currentTime + 0.05;
     const tolls = 2 + Math.floor(Math.random() * 3);
     for (let i = 0; i < tolls; i++) bell(now + i * 3.2, 196);
@@ -249,6 +279,80 @@
       setSound(true);
     }
   });
+
+  let shotBuf = null;
+  function whiteNoise(ac, seconds) {
+    const buf = ac.createBuffer(1, ac.sampleRate * seconds, ac.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    return buf;
+  }
+
+  const sfx = {
+    bell(pitch = 196) {
+      if (soundOn()) bell(audio.ac.currentTime + 0.05, pitch);
+    },
+    shot() {
+      if (!soundOn()) return;
+      const { ac, master, verb } = audio;
+      const t = ac.currentTime + 0.01;
+      shotBuf = shotBuf || whiteNoise(ac, 0.6);
+      const src = ac.createBufferSource();
+      src.buffer = shotBuf;
+      const lp = ac.createBiquadFilter();
+      lp.type = "lowpass";
+      lp.frequency.setValueAtTime(5000, t);
+      lp.frequency.exponentialRampToValueAtTime(300, t + 0.4);
+      const g = ac.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.9, t + 0.003);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.45);
+      src.connect(lp).connect(g);
+      g.connect(master);
+      g.connect(verb);
+      src.start(t);
+      src.stop(t + 0.6);
+      const o = ac.createOscillator();
+      o.frequency.setValueAtTime(150, t);
+      o.frequency.exponentialRampToValueAtTime(40, t + 0.2);
+      const og = ac.createGain();
+      og.gain.setValueAtTime(0.0001, t);
+      og.gain.exponentialRampToValueAtTime(0.7, t + 0.004);
+      og.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
+      o.connect(og).connect(master);
+      o.start(t);
+      o.stop(t + 0.35);
+    },
+    strike() {
+      if (!soundOn()) return;
+      const { ac, master } = audio;
+      const t = ac.currentTime + 0.01;
+      shotBuf = shotBuf || whiteNoise(ac, 0.6);
+      const src = ac.createBufferSource();
+      src.buffer = shotBuf;
+      const hp = ac.createBiquadFilter();
+      hp.type = "highpass";
+      hp.frequency.value = 2500;
+      const g = ac.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.35, t + 0.002);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.15);
+      src.connect(hp).connect(g).connect(master);
+      src.start(t, Math.random() * 0.4);
+      src.stop(t + 0.2);
+    },
+  };
+
+  window.FF = {
+    ready: false,
+    line,
+    soundBtn,
+    setLine,
+    soundOn,
+    sfx,
+    gust(amount) { gustBoost = Math.max(gustBoost, amount); },
+    holdBells(on) { bellHold = on; },
+  };
 
   window.addEventListener("resize", resize);
   resize();
