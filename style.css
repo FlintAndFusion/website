@@ -12,6 +12,7 @@ html, body {
   background: var(--bg);
   overflow: hidden;
   cursor: default;
+  touch-action: manipulation; /* no double-tap zoom on phones */
 }
 
 body {
@@ -147,7 +148,7 @@ footer {
   left: 50%;
   transform: translateX(-50%);
   white-space: nowrap;
-  padding: 0.4rem 0 0.4rem 0.5em; /* balances the trailing letter-spacing */
+  padding: 0.9rem 0.6rem 0.9rem 1.1em; /* roomy tap target; balances trailing letter-spacing */
   user-select: none;
   -webkit-tap-highlight-color: transparent;
   font-family: "IM Fell English SC", Georgia, serif;

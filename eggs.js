@@ -20,7 +20,7 @@
     "color:#c4572a;font-family:monospace;font-size:13px;line-height:1.2"
   );
   console.log("%cLookin' for something, partner?", "color:#d9c9a8;font-size:15px;font-style:italic");
-  console.log("%cFeelin' quick? Type  draw  on the page.", "color:#8a7a62");
+  console.log("%cFeelin' quick? Strike the flint three times.", "color:#8a7a62");
 
   /* ========== Keyboard listener shared by the eggs ========== */
   let keys = "";
@@ -257,17 +257,6 @@
     return { open, close, busy: () => state !== "idle" };
   })();
 
-  // On phones there's no keyboard, so a triple-tap on the headline starts a duel
-  let taps = [];
-  FF.line.addEventListener("pointerdown", () => {
-    const now = performance.now();
-    taps = taps.filter((t) => now - t < 700);
-    taps.push(now);
-    if (taps.length >= 3) {
-      taps = [];
-      duel.open();
-    }
-  });
 
   /* ========== 3. e4: the opening move ========== */
   const pawn = document.createElement("div");
@@ -371,7 +360,18 @@
     else sparking = false;
   }
 
-  document.getElementById("mark").addEventListener("click", (e) => burst(e.clientX, e.clientY));
+  // Every strike throws sparks; three quick strikes call out a duel
+  let strikes = [];
+  document.getElementById("mark").addEventListener("click", (e) => {
+    burst(e.clientX, e.clientY);
+    const now = performance.now();
+    strikes = strikes.filter((t) => now - t < 800);
+    strikes.push(now);
+    if (strikes.length >= 3) {
+      strikes = [];
+      setTimeout(duel.open, 350); // let the last sparks fly first
+    }
+  });
 
   /* ========== 5. Tumbleweed for anyone who sits still ========== */
   const tw = document.createElement("div");
