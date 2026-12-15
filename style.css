@@ -144,9 +144,12 @@ footer {
   position: fixed;
   z-index: 4;
   bottom: 2.2rem;
-  left: 0;
-  right: 0;
-  text-align: center;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 0.4rem 0 0.4rem 0.5em; /* balances the trailing letter-spacing */
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
   font-family: "IM Fell English SC", Georgia, serif;
   font-size: 0.8rem;
   letter-spacing: 0.5em;
@@ -179,6 +182,212 @@ footer.show { opacity: 1; }
 #sound:hover,
 #sound:focus-visible { color: var(--ink); outline: none; }
 #sound[aria-pressed="true"] { color: var(--ember); }
+
+#sound.beckon { animation: beckon 1.6s ease-in-out infinite; }
+@keyframes beckon {
+  0%, 100% { color: var(--dim); }
+  50%      { color: var(--ember); text-shadow: 0 0 12px rgba(196, 87, 42, 0.6); }
+}
+
+/* ---------- Easter eggs ---------- */
+
+/* Noon: each toll flares the headline */
+h1.toll { animation: toll 2.4s ease-out; }
+@keyframes toll {
+  0%   { text-shadow: 0 0 40px rgba(255, 170, 90, 0.9), 0 0 4px #fff; color: #fff3e0; }
+  100% { text-shadow: 0 0 24px rgba(196, 87, 42, 0.18); }
+}
+
+/* e4 pawn */
+#pawn {
+  position: fixed;
+  z-index: 4;
+  left: 50%;
+  top: calc(50% + clamp(3rem, 7vw, 5.5rem));
+  transform: translate(-50%, 10px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1.2s ease, transform 1.2s ease;
+}
+#pawn.show { opacity: 1; transform: translate(-50%, 0); }
+#pawn svg {
+  width: clamp(44px, 5vw, 64px);
+  fill: var(--ink);
+  filter: drop-shadow(0 0 14px rgba(196, 87, 42, 0.5));
+}
+#pawn span {
+  font-style: italic;
+  font-size: 0.95rem;
+  color: var(--dim);
+  letter-spacing: 0.08em;
+}
+
+/* Flint sparks */
+#sparks {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 6;
+  pointer-events: none;
+}
+
+/* Tumbleweed */
+#tumbleweed {
+  position: fixed;
+  z-index: 4;
+  left: 0;
+  bottom: 7vh;
+  width: clamp(60px, 7vw, 100px);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateX(-200px);
+  transition: opacity 0.6s;
+}
+#tumbleweed.on { opacity: 0.75; }
+#tumbleweed svg {
+  display: block;
+  fill: none;
+  stroke: #8a6f4d;
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  overflow: visible;
+}
+
+/* Quick-draw duel */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  background: rgba(5, 4, 3, 0.96);
+  cursor: crosshair;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.overlay[hidden] { display: none; }
+.overlay.open { opacity: 1; }
+
+.duel-msg {
+  font-style: italic;
+  font-size: clamp(1.3rem, 3.4vw, 2.2rem);
+  letter-spacing: 0.06em;
+  text-align: center;
+  padding: 0 6vw;
+  animation: breathe 2.4s ease-in-out infinite;
+}
+
+.draw-btn {
+  position: absolute;
+  font-family: "IM Fell English SC", Georgia, serif;
+  font-size: clamp(1.6rem, 4vw, 2.6rem);
+  letter-spacing: 0.12em;
+  color: #fff3e0;
+  background: var(--ember);
+  border: 2px solid #f0b27a;
+  padding: 0.45em 0.9em;
+  cursor: crosshair;
+  transform: rotate(var(--tilt, -4deg));
+  box-shadow: 0 0 50px rgba(196, 87, 42, 0.65);
+}
+
+.duel-panel {
+  width: min(92vw, 380px);
+  text-align: center;
+  cursor: default;
+  user-select: text;
+}
+.duel-time {
+  font-size: clamp(2.6rem, 9vw, 4.4rem);
+  color: var(--ember);
+  line-height: 1.1;
+}
+.duel-title {
+  font-style: italic;
+  color: var(--ink);
+  margin: 0.4rem 0 1.4rem;
+}
+
+.duel-form label {
+  display: block;
+  font-family: "IM Fell English SC", Georgia, serif;
+  letter-spacing: 0.3em;
+  font-size: 0.8rem;
+  color: var(--dim);
+  text-transform: uppercase;
+}
+.duel-sign {
+  display: flex;
+  justify-content: center;
+  gap: 0.8rem;
+  margin: 0.5rem 0 1.4rem;
+}
+.duel-sign input {
+  width: 5ch;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--dim);
+  color: var(--ink);
+  font-family: "IM Fell English SC", Georgia, serif;
+  font-size: 1.6rem;
+  letter-spacing: 0.35em;
+  text-align: center;
+  text-transform: uppercase;
+  outline: none;
+}
+.duel-sign input:focus { border-color: var(--ember); }
+
+.board h2 {
+  font-family: "IM Fell English SC", Georgia, serif;
+  font-weight: 400;
+  font-size: 0.8rem;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--dim);
+  margin-bottom: 0.6rem;
+}
+.board ol { list-style: none; }
+.board li {
+  display: grid;
+  grid-template-columns: 2.2rem 1fr auto;
+  padding: 0.25rem 0.4rem;
+  font-family: "IM Fell English SC", Georgia, serif;
+  letter-spacing: 0.15em;
+  border-bottom: 1px solid rgba(217, 201, 168, 0.08);
+  text-align: left;
+}
+.board li span:last-child { text-align: right; }
+.board li.me { color: var(--ember); }
+.board li.empty { display: block; text-align: center; font-family: inherit; font-style: italic; color: var(--dim); }
+
+.duel-actions {
+  display: flex;
+  justify-content: center;
+  gap: 1.6rem;
+  margin-top: 1.6rem;
+}
+.duel-panel button {
+  background: none;
+  border: none;
+  font-family: "IM Fell English SC", Georgia, serif;
+  font-size: 0.85rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--ink);
+  cursor: pointer;
+  padding: 0.4rem 0;
+  border-bottom: 1px solid transparent;
+}
+.duel-panel button:hover,
+.duel-panel button:focus-visible { color: var(--ember); border-color: var(--ember); outline: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .grain, .vignette, .cursor, .dot.pulse { animation: none !important; }
