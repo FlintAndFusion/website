@@ -157,6 +157,29 @@ footer {
 }
 footer.show { opacity: 1; }
 
+/* Sound toggle */
+#sound {
+  position: fixed;
+  z-index: 5;
+  top: 1.6rem;
+  right: 1.8rem;
+  background: none;
+  border: none;
+  padding: 0.4rem 0;
+  font-family: "IM Fell English SC", Georgia, serif;
+  font-size: 0.8rem;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--dim);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 4s ease, color 0.4s ease;
+}
+#sound.show { opacity: 1; }
+#sound:hover,
+#sound:focus-visible { color: var(--ink); outline: none; }
+#sound[aria-pressed="true"] { color: var(--ember); }
+
 @media (prefers-reduced-motion: reduce) {
   .grain, .vignette, .cursor, .dot.pulse { animation: none !important; }
   h1 { filter: none; }
