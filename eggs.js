@@ -146,7 +146,7 @@
           </div>
         </form>
         <div class="ledger">
-          <figure class="wanted" aria-label="Wanted poster: Liam. Draws faster than he thinks. Which ain't sayin' much.">
+          <figure class="wanted" aria-label="Wanted poster: Liam. Draws faster than he thinks. Which ain't sayin' much. Reward: 5 cents. He's quick, not dangerous.">
             <p class="w-head" aria-hidden="true">Wanted</p>
             <svg class="w-sil" viewBox="0 0 100 100" aria-hidden="true">
               <path d="M14 100 Q16 72 38 66 L62 66 Q84 72 86 100 Z" />
@@ -157,7 +157,7 @@
             </svg>
             <p class="w-name" aria-hidden="true">Liam</p>
             <p class="w-line" aria-hidden="true">Draws faster than he thinks. Which ain't sayin' much.</p>
-            <p class="w-reward" aria-hidden="true">Reward: one sarsaparilla</p>
+            <p class="w-reward" aria-hidden="true">Reward: 5¢. He's quick, not dangerous.</p>
           </figure>
           <div class="board">
             <h2>Fastest guns</h2>
