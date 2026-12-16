@@ -161,39 +161,49 @@ footer {
 }
 footer.show { opacity: 1; }
 
-/* Play the pre-alpha: a quiet ember-edged sign above the studio mark */
+/* Play the pre-alpha: front and centre, just under the headline */
 #play {
   position: fixed;
   z-index: 5;
-  bottom: 5.6rem;
+  top: calc(50% + clamp(3.2rem, 7.5vw, 6.4rem));
   left: 50%;
   transform: translateX(-50%);
   white-space: nowrap;
-  padding: 0.75rem 1.4rem 0.75rem calc(1.4rem + 0.3em); /* balances trailing letter-spacing */
-  border: 1px solid rgba(196, 87, 42, 0.55);
+  padding: 1rem 2rem 1rem calc(2rem + 0.3em); /* balances trailing letter-spacing */
+  border: 1px solid rgba(196, 87, 42, 0.8);
   font-family: "IM Fell English SC", Georgia, serif;
-  font-size: 0.85rem;
+  font-size: clamp(0.85rem, 1.5vw, 1.15rem);
   letter-spacing: 0.3em;
   text-transform: uppercase;
   text-decoration: none;
   color: var(--ink);
-  background: rgba(10, 8, 6, 0.55);
-  box-shadow: 0 0 18px rgba(196, 87, 42, 0.12);
+  background: rgba(196, 87, 42, 0.12);
+  box-shadow: 0 0 24px rgba(196, 87, 42, 0.25);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 4s ease, color 0.3s, border-color 0.3s, box-shadow 0.3s;
+  transition: opacity 3s ease, color 0.3s, background 0.3s, border-color 0.3s, box-shadow 0.3s;
   -webkit-tap-highlight-color: transparent;
 }
-#play.show { opacity: 1; pointer-events: auto; }
+#play.show {
+  opacity: 1;
+  pointer-events: auto;
+  animation: playGlow 3.2s ease-in-out 3s infinite;
+}
+@keyframes playGlow {
+  0%, 100% { box-shadow: 0 0 22px rgba(196, 87, 42, 0.22); }
+  50%      { box-shadow: 0 0 38px rgba(196, 87, 42, 0.5); }
+}
 #play:hover,
 #play:focus-visible {
-  color: var(--ember);
+  color: #fff3e0;
+  background: rgba(196, 87, 42, 0.32);
   border-color: var(--ember);
-  box-shadow: 0 0 26px rgba(196, 87, 42, 0.35);
+  box-shadow: 0 0 44px rgba(196, 87, 42, 0.6);
   outline: none;
+  animation: none;
 }
 @media (max-width: 520px) {
-  #play { font-size: 0.72rem; letter-spacing: 0.2em; padding: 0.7rem 1rem 0.7rem calc(1rem + 0.2em); bottom: 5rem; }
+  #play { font-size: 0.8rem; letter-spacing: 0.2em; padding: 0.95rem 1.3rem 0.95rem calc(1.3rem + 0.2em); }
 }
 
 /* Sound toggle */
@@ -529,4 +539,11 @@ h1.toll { animation: toll 2.4s ease-out; }
   .grain, .vignette, .cursor, .dot.pulse { animation: none !important; }
   h1 { filter: none; }
   .ch { animation-duration: 0.01s; }
+}
+
+/* the pawn easter egg pops up just under the headline too: the play button steps aside */
+body:has(#pawn.show) #play.show {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
 }
