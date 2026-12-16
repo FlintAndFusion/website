@@ -145,9 +145,24 @@
             <button type="submit">Sign</button>
           </div>
         </form>
-        <div class="board">
-          <h2>Fastest guns</h2>
-          <ol></ol>
+        <div class="ledger">
+          <figure class="wanted" aria-label="Wanted poster: Liam. Draws faster than he thinks. Which ain't sayin' much.">
+            <p class="w-head" aria-hidden="true">Wanted</p>
+            <svg class="w-sil" viewBox="0 0 100 100" aria-hidden="true">
+              <path d="M14 100 Q16 72 38 66 L62 66 Q84 72 86 100 Z" />
+              <rect x="44" y="52" width="12" height="16" />
+              <ellipse cx="50" cy="44" rx="13" ry="15" />
+              <path d="M36 32 Q36 14 44 15 Q50 19 56 15 Q64 14 64 32 Z" />
+              <path d="M18 34 Q25 25 38 31 L62 31 Q75 25 82 34 Q50 43 18 34 Z" />
+            </svg>
+            <p class="w-name" aria-hidden="true">Liam</p>
+            <p class="w-line" aria-hidden="true">Draws faster than he thinks. Which ain't sayin' much.</p>
+            <p class="w-reward" aria-hidden="true">Reward: one sarsaparilla</p>
+          </figure>
+          <div class="board">
+            <h2>Fastest guns</h2>
+            <ol></ol>
+          </div>
         </div>
         <div class="duel-actions">
           <button type="button" data-a="again">Draw again</button>
@@ -180,6 +195,7 @@
     function open() {
       if (state !== "idle") return;
       el.hidden = false;
+      document.body.classList.add("duel-open");
       requestAnimationFrame(() => el.classList.add("open"));
       round();
     }
@@ -191,6 +207,7 @@
       el.classList.remove("open");
       setTimeout(() => {
         el.hidden = true;
+        document.body.classList.remove("duel-open");
         state = "idle";
       }, 500);
     }
