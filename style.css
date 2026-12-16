@@ -429,9 +429,20 @@ h1.toll { animation: toll 2.4s ease-out; }
 }
 
 @media (max-width: 560px) {
-  .ledger { flex-direction: column; align-items: center; gap: 1.2rem; }
-  .ledger .board { width: 100%; }
-  .wanted { flex-basis: auto; width: 150px; }
+  /* Small poster beside the board, so the whole top ten fits on one screen */
+  .ledger { gap: 0.9rem; }
+  .wanted { flex: 0 0 100px; padding: 0.6rem 0.45rem 0.5rem; }
+  .w-head { font-size: 0.95rem; padding-bottom: 0.2rem; }
+  .w-sil { width: 50px; margin: 0.35rem auto 0.1rem; }
+  .w-name { font-size: 0.85rem; letter-spacing: 0.16em; }
+  .w-line { font-size: 0.64rem; }
+  .w-reward { font-size: 0.52rem; margin-top: 0.35rem !important; padding-top: 0.25rem; }
+  .duel-time { font-size: 2.4rem; }
+  .duel-title { margin: 0.3rem 0 0.9rem; }
+  .duel-sign { margin: 0.4rem 0 0.9rem; }
+  .board h2 { font-size: 0.68rem; letter-spacing: 0.22em; }
+  .board li { font-size: 0.9rem; letter-spacing: 0.08em; grid-template-columns: 1.5rem 1fr auto; padding: 0.2rem 0.2rem; }
+  .duel-actions { margin-top: 1rem; }
 }
 
 .board h2 {
