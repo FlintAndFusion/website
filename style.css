@@ -275,6 +275,10 @@ h1.toll { animation: toll 2.4s ease-out; }
   -webkit-user-select: none;
 }
 .overlay[hidden] { display: none; }
+.duel-open main,
+.duel-open #mark,
+.duel-open #sound,
+.duel-open #pawn { visibility: hidden; }
 .overlay.open { opacity: 1; }
 
 .duel-msg {
@@ -301,7 +305,7 @@ h1.toll { animation: toll 2.4s ease-out; }
 }
 
 .duel-panel {
-  width: min(92vw, 380px);
+  width: min(92vw, 580px);
   text-align: center;
   cursor: default;
   user-select: text;
@@ -332,7 +336,7 @@ h1.toll { animation: toll 2.4s ease-out; }
   margin: 0.5rem 0 1.4rem;
 }
 .duel-sign input {
-  width: 5ch;
+  width: 6.5ch;
   background: transparent;
   border: none;
   border-bottom: 1px solid var(--dim);
@@ -345,6 +349,90 @@ h1.toll { animation: toll 2.4s ease-out; }
   outline: none;
 }
 .duel-sign input:focus { border-color: var(--ember); }
+
+/* Ledger row: Wanted poster beside the leaderboard */
+.ledger {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.8rem;
+}
+.ledger .board { flex: 1; min-width: 0; }
+
+/* Liam's Wanted poster */
+.wanted {
+  position: relative;
+  flex: 0 0 150px;
+  margin: 0.4rem 0 0;
+  padding: 0.9rem 0.8rem 0.8rem;
+  background:
+    radial-gradient(ellipse at 30% 20%, rgba(255, 245, 220, 0.35), transparent 60%),
+    radial-gradient(ellipse at 80% 90%, rgba(90, 60, 30, 0.25), transparent 55%),
+    #d6bf93;
+  color: #3a2716;
+  text-align: center;
+  transform: rotate(-3deg);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
+  border: 1px solid rgba(58, 39, 22, 0.35);
+}
+.wanted::before {
+  /* the pin */
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  border-radius: 50%;
+  background: var(--ember);
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.5);
+}
+.wanted p { margin: 0; }
+.w-head {
+  font-family: "IM Fell English SC", Georgia, serif;
+  font-size: 1.5rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  line-height: 1;
+  border-bottom: 2px solid #3a2716;
+  padding-bottom: 0.3rem;
+}
+.w-sil {
+  display: block;
+  width: 76px;
+  margin: 0.5rem auto 0.2rem;
+  fill: #3a2716;
+  background: rgba(58, 39, 22, 0.12);
+  border: 1px solid rgba(58, 39, 22, 0.4);
+}
+.w-name {
+  font-family: "IM Fell English SC", Georgia, serif;
+  font-size: 1.25rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  margin-top: 0.15rem !important;
+}
+.w-line {
+  font-style: italic;
+  font-size: 0.82rem;
+  line-height: 1.25;
+  margin-top: 0.35rem !important;
+}
+.w-reward {
+  font-family: "IM Fell English SC", Georgia, serif;
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-top: 0.5rem !important;
+  border-top: 1px solid rgba(58, 39, 22, 0.5);
+  padding-top: 0.35rem;
+}
+
+@media (max-width: 560px) {
+  .ledger { flex-direction: column; align-items: center; gap: 1.2rem; }
+  .ledger .board { width: 100%; }
+  .wanted { flex-basis: auto; width: 150px; }
+}
 
 .board h2 {
   font-family: "IM Fell English SC", Georgia, serif;
