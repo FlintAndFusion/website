@@ -161,6 +161,41 @@ footer {
 }
 footer.show { opacity: 1; }
 
+/* Play the pre-alpha: a quiet ember-edged sign above the studio mark */
+#play {
+  position: fixed;
+  z-index: 5;
+  bottom: 5.6rem;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 0.75rem 1.4rem 0.75rem calc(1.4rem + 0.3em); /* balances trailing letter-spacing */
+  border: 1px solid rgba(196, 87, 42, 0.55);
+  font-family: "IM Fell English SC", Georgia, serif;
+  font-size: 0.85rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--ink);
+  background: rgba(10, 8, 6, 0.55);
+  box-shadow: 0 0 18px rgba(196, 87, 42, 0.12);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 4s ease, color 0.3s, border-color 0.3s, box-shadow 0.3s;
+  -webkit-tap-highlight-color: transparent;
+}
+#play.show { opacity: 1; pointer-events: auto; }
+#play:hover,
+#play:focus-visible {
+  color: var(--ember);
+  border-color: var(--ember);
+  box-shadow: 0 0 26px rgba(196, 87, 42, 0.35);
+  outline: none;
+}
+@media (max-width: 520px) {
+  #play { font-size: 0.72rem; letter-spacing: 0.2em; padding: 0.7rem 1rem 0.7rem calc(1rem + 0.2em); bottom: 5rem; }
+}
+
 /* Sound toggle */
 #sound {
   position: fixed;
@@ -278,6 +313,7 @@ h1.toll { animation: toll 2.4s ease-out; }
 .duel-open main,
 .duel-open #mark,
 .duel-open #sound,
+.duel-open #play,
 .duel-open #pawn { visibility: hidden; }
 .overlay.open { opacity: 1; }
 

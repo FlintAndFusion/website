@@ -33,6 +33,8 @@
     document.querySelectorAll(".dot").forEach((d) => d.classList.add("pulse"));
     mark.classList.add("show");
     soundBtn.classList.add("show");
+    const play = document.getElementById("play");
+    if (play) play.classList.add("show");
     if (!reduced) scheduleFlicker();
     window.FF.ready = true;
     document.dispatchEvent(new Event("ff:ready"));
