@@ -9,7 +9,10 @@
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
   async function type() {
-    await sleep(reduced ? 0 : 1400);
+    await sleep(reduced ? 0 : 600);
+
+    const play = document.getElementById("play");
+    if (play) play.classList.add("show");
 
     for (let i = 0; i < TEXT.length; i++) {
       const c = TEXT[i];
@@ -19,20 +22,18 @@
       typeEl.appendChild(span);
 
       if (reduced) continue;
-      let delay = 90 + Math.random() * 90;
-      if (c === " ") delay += 180;
-      if (c === ".") delay = 650;
-      if (TEXT.slice(i + 1).startsWith("...")) delay += 500;
+      let delay = 45 + Math.random() * 45;
+      if (c === " ") delay += 90;
+      if (c === ".") delay = 300;
+      if (TEXT.slice(i + 1).startsWith("...")) delay += 200;
       await sleep(delay);
     }
 
-    await sleep(1200);
+    await sleep(reduced ? 0 : 400);
     cursor.classList.add("gone");
     document.querySelectorAll(".dot").forEach((d) => d.classList.add("pulse"));
     mark.classList.add("show");
     soundBtn.classList.add("show");
-    const play = document.getElementById("play");
-    if (play) play.classList.add("show");
     if (!reduced) scheduleFlicker();
     window.FF.ready = true;
     document.dispatchEvent(new Event("ff:ready"));
