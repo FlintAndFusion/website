@@ -161,7 +161,7 @@ footer {
 }
 footer.show { opacity: 1; }
 
-/* Play the pre-alpha: front and centre, just under the headline */
+/* Play the alpha: front and centre, just under the headline */
 #play {
   position: fixed;
   z-index: 5;
@@ -181,7 +181,7 @@ footer.show { opacity: 1; }
   box-shadow: 0 0 24px rgba(196, 87, 42, 0.25);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 3s ease, color 0.3s, background 0.3s, border-color 0.3s, box-shadow 0.3s;
+  transition: opacity 2.5s ease, color 0.3s, background 0.3s, border-color 0.3s, box-shadow 0.3s;
   -webkit-tap-highlight-color: transparent;
 }
 #play.show {
