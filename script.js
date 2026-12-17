@@ -12,9 +12,11 @@
   async function type() {
     await sleep(reduced ? 0 : 600); // let the dark sit first
 
-    // The play button fades in alongside the headline, not after it
+    // Everything fades in alongside the headline, not after it
     const play = document.getElementById("play");
     if (play) play.classList.add("show");
+    mark.classList.add("show");
+    soundBtn.classList.add("show");
 
     for (let i = 0; i < TEXT.length; i++) {
       const c = TEXT[i];
@@ -35,8 +37,6 @@
     await sleep(reduced ? 0 : 400);
     cursor.classList.add("gone");
     document.querySelectorAll(".dot").forEach((d) => d.classList.add("pulse"));
-    mark.classList.add("show");
-    soundBtn.classList.add("show");
     if (!reduced) scheduleFlicker();
     window.FF.ready = true;
     document.dispatchEvent(new Event("ff:ready"));

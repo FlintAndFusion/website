@@ -157,7 +157,7 @@ footer {
   text-transform: uppercase;
   color: var(--dim);
   opacity: 0;
-  transition: opacity 4s ease;
+  transition: opacity 2.5s ease;
 }
 footer.show { opacity: 1; }
 
@@ -222,7 +222,7 @@ footer.show { opacity: 1; }
   color: var(--dim);
   cursor: pointer;
   opacity: 0;
-  transition: opacity 4s ease, color 0.4s ease;
+  transition: opacity 2.5s ease, color 0.4s ease;
 }
 #sound.show { opacity: 1; }
 #sound:hover,
