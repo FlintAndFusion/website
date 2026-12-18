@@ -160,6 +160,17 @@ footer {
   transition: opacity 2.5s ease;
 }
 footer.show { opacity: 1; }
+footer {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+footer .logo {
+  width: 2.5rem;
+  height: 2.5rem;
+  flex: none;
+  pointer-events: none;
+}
 
 /* Play the alpha: front and centre, just under the headline */
 #play {
