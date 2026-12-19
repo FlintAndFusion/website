@@ -6,13 +6,11 @@
   const mark = document.getElementById("mark");
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  /* ---------- Typewriter ---------- */
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
   async function type() {
-    await sleep(reduced ? 0 : 600); // let the dark sit first
+    await sleep(reduced ? 0 : 600);
 
-    // Everything fades in alongside the headline, not after it
     const play = document.getElementById("play");
     if (play) play.classList.add("show");
     mark.classList.add("show");
@@ -26,7 +24,6 @@
       typeEl.appendChild(span);
 
       if (reduced) continue;
-      // Uneven rhythm: hesitate on spaces, crawl through the ellipsis
       let delay = 45 + Math.random() * 45;
       if (c === " ") delay += 90;
       if (c === ".") delay = 300;
@@ -42,7 +39,6 @@
     document.dispatchEvent(new Event("ff:ready"));
   }
 
-  // Swap the headline (used by the noon easter egg)
   function setLine(text, ellipsis) {
     typeEl.textContent = "";
     line.setAttribute("aria-label", text);
@@ -71,7 +67,6 @@
     }, 6000 + Math.random() * 9000);
   }
 
-  /* ---------- Heat shimmer ---------- */
   const turb = document.getElementById("turb");
   let t = 0;
   function shimmer() {
@@ -81,7 +76,6 @@
     requestAnimationFrame(shimmer);
   }
 
-  /* ---------- Dust on the wind ---------- */
   const canvas = document.getElementById("dust");
   const ctx = canvas.getContext("2d");
   let W, H, motes = [];
@@ -109,8 +103,7 @@
     };
   }
 
-  // Slow gusts of wind that come and go (shared by the dust and the wind sound)
-  let gustBoost = 0; // extra wind, e.g. when the tumbleweed rolls through
+  let gustBoost = 0;
   const gustAt = (now) => 1 + Math.max(0, Math.sin(now / 5000)) * 1.8 + gustBoost;
 
   function draw(now) {
@@ -132,14 +125,12 @@
     requestAnimationFrame(draw);
   }
 
-  /* ---------- Ambient sound (all generated live, no audio files) ---------- */
   const soundBtn = document.getElementById("sound");
   let audio = null;
-  let bellHold = false; // pauses the ambient tolls (the noon egg rings its own)
+  let bellHold = false;
   const soundOn = () => !!audio && soundBtn.getAttribute("aria-pressed") === "true";
 
   function noiseBuffer(ac, seconds) {
-    // Brownish noise: deeper and softer than white noise, good for wind
     const buf = ac.createBuffer(1, ac.sampleRate * seconds, ac.sampleRate);
     const d = buf.getChannelData(0);
     let last = 0;
@@ -166,14 +157,12 @@
     master.gain.value = 0;
     master.connect(ac.destination);
 
-    // Big open-air echo, used mostly by the bell
     const verb = ac.createConvolver();
     verb.buffer = reverbImpulse(ac, 5, 2.5);
     const verbOut = ac.createGain();
     verbOut.gain.value = 0.9;
     verb.connect(verbOut).connect(master);
 
-    // Wind: one noise source through a low rushing band and a thin whistling band
     const noise = ac.createBufferSource();
     noise.buffer = noiseBuffer(ac, 6);
     noise.loop = true;
@@ -196,7 +185,6 @@
     noise.connect(whistle).connect(whistleGain).connect(master);
     noise.start();
 
-    // Low, uneasy drone
     const drone = ac.createGain();
     drone.gain.value = 0.035;
     const droneLP = ac.createBiquadFilter();
@@ -212,10 +200,9 @@
 
     audio = { ac, master, verb, rush, rushGain, whistle, whistleGain };
 
-    // Follow the dust gusts, and let the wind's pitch wander
     audio.windTimer = setInterval(() => {
       const t = ac.currentTime;
-      const g = gustAt(performance.now()) - 1; // 0 .. 1.8
+      const g = gustAt(performance.now()) - 1;
       rushGain.gain.setTargetAtTime(0.18 + g * 0.22, t, 0.6);
       whistleGain.gain.setTargetAtTime(g > 1 ? (g - 1) * 0.05 : 0, t, 0.8);
       rush.frequency.setTargetAtTime(350 + Math.random() * 350 + g * 120, t, 1.5);
@@ -227,14 +214,13 @@
 
   function bell(when, pitch) {
     const { ac, master, verb } = audio;
-    // Inharmonic partials are what make a bell sound like a bell
     const partials = [
       [0.5, 0.5, 1.0], [1, 1, 0.8], [1.19, 0.45, 0.6], [1.5, 0.3, 0.5],
       [2, 0.35, 0.45], [2.52, 0.2, 0.3], [2.67, 0.15, 0.25], [3.02, 0.1, 0.2], [4.08, 0.06, 0.15],
     ];
     const out = ac.createGain();
     out.gain.value = 0.07;
-    const far = ac.createBiquadFilter(); // distance: dull the top end
+    const far = ac.createBiquadFilter();
     far.type = "lowpass";
     far.frequency.value = 1800;
     out.connect(far);
@@ -263,7 +249,7 @@
       return;
     }
     const now = audio.ac.currentTime + 0.05;
-    const tolls = 2 + Math.floor(Math.random() * 3); // 2 to 4 tolls
+    const tolls = 2 + Math.floor(Math.random() * 3);
     for (let i = 0; i < tolls; i++) bell(now + i * 3.2, 196);
     audio.bellTimer = setTimeout(tollBells, 30000 + Math.random() * 30000);
   }
@@ -297,7 +283,6 @@
     }
   });
 
-  /* ---------- Sound effects for the easter eggs ---------- */
   let shotBuf = null;
   function whiteNoise(ac, seconds) {
     const buf = ac.createBuffer(1, ac.sampleRate * seconds, ac.sampleRate);
@@ -315,7 +300,6 @@
       const { ac, master, verb } = audio;
       const t = ac.currentTime + 0.01;
       shotBuf = shotBuf || whiteNoise(ac, 0.6);
-      // Crack: a burst of noise that darkens fast
       const src = ac.createBufferSource();
       src.buffer = shotBuf;
       const lp = ac.createBiquadFilter();
@@ -331,7 +315,6 @@
       g.connect(verb);
       src.start(t);
       src.stop(t + 0.6);
-      // Thump underneath
       const o = ac.createOscillator();
       o.frequency.setValueAtTime(150, t);
       o.frequency.exponentialRampToValueAtTime(40, t + 0.2);
