@@ -5,7 +5,6 @@
   const params = new URLSearchParams(location.search);
   const ORIGINAL = "High noon is coming...";
 
-  /* ========== 1. A note for the curious (browser console) ========== */
   console.log(
     "%c" +
       [
@@ -22,7 +21,6 @@
   console.log("%cLookin' for something, partner?", "color:#d9c9a8;font-size:15px;font-style:italic");
   console.log("%cFeelin' quick? Strike the flint three times.", "color:#8a7a62");
 
-  /* ========== Keyboard listener shared by the eggs ========== */
   let keys = "";
   window.addEventListener("keydown", (e) => {
     if (e.target.closest && e.target.closest("input, textarea")) return;
@@ -38,14 +36,11 @@
     }
   });
 
-  /* ========== 2. Quick-draw duel with a top-ten ledger ========== */
-  // The shared ledger lives in Supabase. This key is the public "publishable" key:
-  // it is meant to be in web pages, and the database only lets it read scores and add new ones.
   const DB = {
     url: "https://fabpqazgkjwfnszqppld.supabase.co/rest/v1/quickdraw_scores",
     key: "sb_publishable_byHAISvB1h5LYGDjjSKNng_RiMUdCtP",
   };
-  const MIN_MS = 120; // faster than humanly possible; the database rejects it too
+  const MIN_MS = 120;
 
   async function api(query, opts = {}) {
     const ctrl = new AbortController();
@@ -63,7 +58,6 @@
     }
   }
 
-  // Fallback if the database can't be reached: a ledger kept in this browser only
   const local = {
     key: "ff-quickdraw-top10",
     load() {
@@ -180,7 +174,7 @@
     const input = el.querySelector("#duel-name");
     const list = el.querySelector(".board ol");
 
-    let state = "idle"; // idle | waiting | live | done | closing
+    let state = "idle";
     let t0 = 0;
     let lastMs = 0;
     let roundId = 0;
@@ -234,7 +228,7 @@
       btn.style.setProperty("--tilt", (Math.random() * 12 - 6).toFixed(1) + "deg");
       state = "live";
       t0 = performance.now();
-      requestAnimationFrame(() => (t0 = performance.now())); // start the clock when it's painted
+      requestAnimationFrame(() => (t0 = performance.now()));
       FF.sfx.bell(262);
       later(() => end("slow"), 2000);
     }
@@ -253,7 +247,7 @@
       const myRound = ++roundId;
       showLoading();
       board.load().then((entries) => {
-        if (myRound !== roundId) return; // they already drew again
+        if (myRound !== roundId) return;
         renderBoard(entries);
         if (board.qualifies(lastMs, entries)) {
           form.hidden = false;
@@ -313,14 +307,12 @@
       });
     }
 
-    // Any press counts: early, on target, or a miss
     el.addEventListener("pointerdown", (e) => {
       if (panel.contains(e.target)) return;
       const ts = e.timeStamp > 1e12 ? performance.now() : e.timeStamp;
       if (state === "waiting") end("early");
       else if (state === "live") e.target === btn ? hit(ts) : end("miss");
     });
-    // Keyboard users can fire with Enter or Space once Draw! has focus
     btn.addEventListener("click", (e) => {
       if (e.detail === 0) hit(performance.now());
     });
@@ -352,8 +344,6 @@
     return { open, close, busy: () => state !== "idle" };
   })();
 
-
-  /* ========== 3. e4: the opening move ========== */
   const pawn = document.createElement("div");
   pawn.id = "pawn";
   pawn.setAttribute("aria-hidden", "true");
@@ -368,7 +358,6 @@
     </svg>
     <span>Your move, partner.</span>`;
   document.body.appendChild(pawn);
-  // On phones: a firm swipe up "pushes the pawn" up the board, e2 to e4
   let swipe = null;
   window.addEventListener(
     "touchstart",
@@ -402,7 +391,6 @@
     pawnTimer = setTimeout(() => pawn.classList.remove("show"), 4500);
   }
 
-  /* ========== 4. Strike the flint: sparks from the studio name ========== */
   const sc = document.createElement("canvas");
   sc.id = "sparks";
   sc.setAttribute("aria-hidden", "true");
@@ -455,7 +443,6 @@
     else sparking = false;
   }
 
-  // Every strike throws sparks; three quick strikes call out a duel
   let strikes = [];
   document.getElementById("mark").addEventListener("click", (e) => {
     burst(e.clientX, e.clientY);
@@ -464,11 +451,10 @@
     strikes.push(now);
     if (strikes.length >= 3) {
       strikes = [];
-      setTimeout(duel.open, 350); // let the last sparks fly first
+      setTimeout(duel.open, 350);
     }
   });
 
-  /* ========== 5. Tumbleweed for anyone who sits still ========== */
   const tw = document.createElement("div");
   tw.id = "tumbleweed";
   tw.setAttribute("aria-hidden", "true");
@@ -484,7 +470,6 @@
     const [x2, y2] = pt(44);
     strands += `<path d="M${x1} ${y1} Q${cx} ${cy} ${x2} ${y2}" />`;
   }
-  // Looping outer branches give it a round, tangled silhouette
   for (let i = 0; i < 22; i++) {
     const a = Math.random() * Math.PI * 2;
     const span = 0.6 + Math.random() * 1.2;
@@ -536,7 +521,6 @@
   }
   resetIdle();
 
-  /* ========== 6. Real high noon: 12:00 in the visitor's own time zone ========== */
   const forceNoon = params.has("noon");
   let noon = false;
 
@@ -555,7 +539,7 @@
   }
 
   function toll12() {
-    if (!FF.soundOn()) FF.soundBtn.classList.add("beckon"); // hint that there's something to hear
+    if (!FF.soundOn()) FF.soundBtn.classList.add("beckon");
     FF.holdBells(true);
     let i = 0;
     (function ring() {
