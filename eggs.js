@@ -343,7 +343,6 @@
     return { open, close, busy: () => state !== "idle" };
   })();
 
-
   const pawn = document.createElement("div");
   pawn.id = "pawn";
   pawn.setAttribute("aria-hidden", "true");
