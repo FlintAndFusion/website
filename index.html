@@ -2,18 +2,18 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Flint &amp; Fusion</title>
-  <meta name="description" content="Flint &amp; Fusion — High noon is coming..." />
-  <meta name="theme-color" content="#0a0806" />
+  <meta name="description" content="Flint &amp; Fusion — Cowboy Chess and Orbit: Extraction." />
+  <meta name="theme-color" content="#060506" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Michroma&family=Chakra+Petch:wght@400;500&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="style.css?v=6352d23" />
+  <link rel="stylesheet" href="style.css?v=split1" />
 </head>
-<body>
+<body class="boot">
   <svg class="defs" aria-hidden="true" width="0" height="0">
     <filter id="heat">
       <feTurbulence id="turb" type="fractalNoise" baseFrequency="0.012 0.06" numOctaves="2" seed="3" result="noise" />
@@ -21,23 +21,46 @@
     </filter>
   </svg>
 
-  <canvas id="dust" aria-hidden="true"></canvas>
-  <div class="vignette" aria-hidden="true"></div>
-  <div class="grain" aria-hidden="true"></div>
+  <main id="stage">
+    <section class="side west" id="west" aria-label="Cowboy Chess">
+      <canvas id="cv-west" aria-hidden="true"></canvas>
+      <div class="copy" id="copy-west">
+        <a class="title" id="t-west" href="https://www.roblox.com/games/116237381276546/CC-Playable" target="_blank" rel="noopener" aria-label="Play Cowboy Chess on Roblox">
+          <span class="t1">Cowboy</span>
+          <span class="rule" aria-hidden="true"><i></i><b>&#9670;</b><i></i></span>
+          <span class="t2">Chess</span>
+        </a>
+        <h1 id="line" aria-label="High noon is coming...">
+          <span class="sr-hidden" id="type"></span><span class="cursor" aria-hidden="true"></span>
+        </h1>
+      </div>
+    </section>
 
-  <main>
-    <h1 id="line" aria-label="High noon is coming...">
-      <span class="sr-hidden" id="type"></span><span class="cursor" aria-hidden="true"></span>
-    </h1>
+    <section class="side orbit" id="orbit" aria-label="Orbit: Extraction">
+      <canvas id="cv-orbit" aria-hidden="true"></canvas>
+      <div class="copy" id="copy-orbit">
+        <a class="title" id="t-orbit" href="https://www.roblox.com/games/87918212415480/Orbit-Extraction" target="_blank" rel="noopener" aria-label="Play Orbit: Extraction on Roblox">
+          <span class="t1">Orbit</span>
+          <span class="rule" aria-hidden="true"><i></i><b></b><i></i></span>
+          <span class="t2">Extraction</span>
+        </a>
+        <p class="sub">Drop in. Loot. Get out alive.</p>
+      </div>
+    </section>
+
+    <div id="seam" aria-hidden="true"></div>
+    <div class="shutter a" aria-hidden="true"></div>
+    <div class="shutter b" aria-hidden="true"></div>
   </main>
 
-  <a id="play" href="https://www.roblox.com/games/116237381276546/CC-Playable" target="_blank" rel="noopener">Play the beta &middot; build 0.13.7</a>
+  <div class="vignette" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
 
   <button id="sound" type="button" aria-pressed="false" aria-label="Turn ambient sound on">Sound · off</button>
 
   <footer id="mark"><img class="logo" src="logo.png?v=7461f2a" alt="" width="40" height="40" draggable="false" /><span>Flint &amp; Fusion</span></footer>
 
-  <script src="script.js?v=6352d23"></script>
-  <script src="eggs.js?v=6352d23"></script>
+  <script src="script.js?v=split1"></script>
+  <script src="eggs.js?v=split1"></script>
 </body>
 </html>
