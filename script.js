@@ -209,7 +209,7 @@
   let gustBoost = 0;
   const gustAt = (now) => 1 + Math.max(0, Math.sin(now / 5000)) * 1.8 + gustBoost;
 
-  // chess pieces as backlit silhouettes. Unit space: base centred on 0, 1 wide, y up is negative.
+  // chess pieces as backlit silhouettes. Unit space: base centered on 0, 1 wide, y up is negative.
   function piecePath(c, k) {
     c.beginPath();
     const base = () => {
@@ -388,7 +388,7 @@
 
   function drawOrbit(c, now, dt) {
     const { W, H, px, py, split, portrait } = view;
-    // centre of the part of the screen this world holds
+    // center of the part of the screen this world holds
     const ox = portrait ? W / 2 : ((1 + split) * W) / 2;
     const oy = portrait ? ((1 + split) * H) / 2 : H / 2;
     const fw = portrait ? W : W * 0.7, fh = portrait ? H * 0.7 : H;
