@@ -1,8 +1,6 @@
 :root {
   --bg: #060506;
-  --ink: #d9c9a8;
-  --ember: #c4572a;
-  --dim: rgba(217, 201, 168, 0.34);
+  --ink: #dfe6ee;
   --ice: #8fe3ff;
   --neon: #ff4457;
   --gold: #ffcf4a;
@@ -20,11 +18,18 @@ html, body {
 
 body {
   color: var(--ink);
-  font-family: "IM Fell English", Georgia, serif;
+  font-family: "Chakra Petch", system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
-.defs { position: absolute; }
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 
 #stage {
   position: fixed;
@@ -44,7 +49,6 @@ body {
   position: absolute;
   display: block;
 }
-.west { cursor: crosshair; }
 .city, .orbit, .field { cursor: none; }
 @media (hover: none) { .city, .orbit, .field { cursor: default; } }
 
@@ -57,15 +61,14 @@ body {
   transition: transform 1.5s cubic-bezier(0.77, 0, 0.18, 1);
 }
 .opened .shade { transform: translateY(-101%); }
-.opened .city .shade { transform: translateY(101%); transition-delay: 0.09s; }
-.opened .orbit .shade { transition-delay: 0.18s; }
-.opened .field .shade { transform: translateY(101%); transition-delay: 0.27s; }
+.opened .orbit .shade { transform: translateY(101%); transition-delay: 0.1s; }
+.opened .field .shade { transition-delay: 0.2s; }
 .tall.opened .shade { transform: translateX(-101%); }
-.tall.opened .city .shade, .tall.opened .field .shade { transform: translateX(101%); }
+.tall.opened .orbit .shade { transform: translateX(101%); }
 
 .seam {
-  --a: #ffb673;
-  --b: #ff6a78;
+  --a: #ff6a78;
+  --b: #8fe3ff;
   position: absolute;
   left: 0;
   top: 0;
@@ -80,8 +83,7 @@ body {
   opacity: 0;
   transition: opacity 0.5s ease;
 }
-.s2 { --a: #ff6a78; --b: #8fe3ff; transition-delay: 0.1s; }
-.s3 { --a: #8fe3ff; --b: #ffe08a; transition-delay: 0.2s; }
+.s2 { --a: #8fe3ff; --b: #ffe08a; transition-delay: 0.15s; }
 .seam.on { opacity: 0.9; }
 .seam::after {
   content: "";
@@ -95,8 +97,7 @@ body {
   filter: blur(2px);
   animation: run 6.6s cubic-bezier(0.6, 0, 0.4, 1) infinite;
 }
-.s2::after { animation-delay: 2.2s; }
-.s3::after { animation-delay: 4.4s; }
+.s2::after { animation-delay: 3.3s; }
 @keyframes run {
   0%   { top: -90px; opacity: 0; }
   10%  { opacity: 0.9; }
@@ -155,9 +156,8 @@ body {
   text-wrap: balance;
   transition: opacity 0.5s ease;
 }
-.lean .sub, .lean h1 { opacity: 0; }
-.lean .on .sub, .lean .on h1 { opacity: 1; }
-.lean .side:not(.on) h1 { animation: none; }
+.lean .sub { opacity: 0; }
+.lean .on .sub { opacity: 1; }
 
 .play {
   position: absolute;
@@ -191,48 +191,7 @@ body {
 .tall .play { left: 0.6rem; font-size: 1.5rem; padding: 0.95rem 1.7rem 0.9rem; transform: translate(0, 6px); }
 .tall .on .play { transform: translate(0, 0); }
 
-.west .title { font-family: "IM Fell English SC", Georgia, serif; color: #f3dfb8; }
-.west .t1 {
-  font-size: 6rem;
-  letter-spacing: 0.08em;
-  margin-right: -0.08em;
-  text-shadow: 0 2px 0 #3a1608, 0 0 34px rgba(232, 120, 50, 0.45), 0 0 90px rgba(196, 87, 42, 0.35);
-}
-.west .t2 {
-  font-size: 2.9rem;
-  letter-spacing: 0.72em;
-  margin-right: -0.72em;
-  color: #e9a35e;
-  text-shadow: 0 0 22px rgba(196, 87, 42, 0.6);
-}
-.west .rule i { background: linear-gradient(90deg, transparent, rgba(243, 223, 184, 0.75)); }
-.west .rule b { font-size: 0.9rem; line-height: 1; color: var(--ember); font-weight: 400; text-shadow: 0 0 12px rgba(232, 120, 50, 0.9); }
-.west .title:hover .t1, .west .title:focus-visible .t1 {
-  color: #fff3dc;
-  letter-spacing: 0.1em;
-  text-shadow: 0 2px 0 #3a1608, 0 0 26px rgba(255, 170, 90, 0.9), 0 0 110px rgba(232, 120, 50, 0.7);
-}
-.west .play { color: #f3c48a; }
-.west .play:hover { background: #f3c48a; color: #1c0c07; }
-
-h1 {
-  font-weight: 400;
-  font-style: italic;
-  font-size: 1.85rem;
-  letter-spacing: 0.04em;
-  text-align: center;
-  line-height: 1.2;
-  min-height: 1.3em;
-  margin-top: 0.8rem;
-  color: var(--ink);
-  filter: url(#heat);
-  text-shadow: 0 0 24px rgba(196, 87, 42, 0.3);
-  transition: opacity 0.5s ease;
-}
-
-.tall h1 { font-size: 2.3rem; text-align: left; margin-top: 0.7rem; padding: 0 0.6rem; }
 .tall .sub { font-size: 1.75rem; max-width: 31rem; padding: 0 0.6rem; }
-.tall .west .t2 { color: #ffcf94; }
 .tall .side::after {
   content: "";
   position: absolute;
@@ -378,49 +337,6 @@ h1 {
   100% { transform: translate(1%, 3%); }
 }
 
-.ch {
-  display: inline-block;
-  opacity: 0;
-  transform: translateY(0.15em);
-  filter: blur(6px);
-  animation: land 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
-  white-space: pre;
-}
-@keyframes land {
-  to { opacity: 1; transform: translateY(0); filter: blur(0); }
-}
-.dot.pulse {
-  animation:
-    land 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) forwards,
-    ember 3.2s ease-in-out infinite;
-}
-.dot.pulse:nth-child(odd)  { animation-delay: 0s, 0.4s; }
-.dot.pulse:nth-child(even) { animation-delay: 0s, 0.9s; }
-@keyframes ember {
-  0%, 100% { color: var(--ink); text-shadow: none; }
-  50%      { color: var(--ember); text-shadow: 0 0 14px rgba(196, 87, 42, 0.7); }
-}
-h1.flicker { animation: flicker 0.35s linear; }
-@keyframes flicker {
-  0%   { opacity: 1; }
-  20%  { opacity: 0.35; }
-  30%  { opacity: 0.9; }
-  45%  { opacity: 0.2; }
-  60%  { opacity: 1; }
-  100% { opacity: 1; }
-}
-.cursor {
-  display: inline-block;
-  width: 0.06em;
-  height: 0.9em;
-  margin-left: 0.08em;
-  vertical-align: -0.08em;
-  background: var(--ember);
-  animation: blink 1s steps(1) infinite;
-}
-.cursor.gone { opacity: 0; transition: opacity 1.5s; animation: none; }
-@keyframes blink { 50% { opacity: 0; } }
-
 footer {
   position: fixed;
   z-index: 8;
@@ -431,11 +347,12 @@ footer {
   padding: 0.7rem 0.6rem 0.7rem 1.1em;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
-  font-family: "IM Fell English SC", Georgia, serif;
-  font-size: 0.8rem;
+  font-family: "Chakra Petch", system-ui, sans-serif;
+  font-weight: 500;
+  font-size: 0.86rem;
   letter-spacing: 0.5em;
   text-transform: uppercase;
-  color: rgba(235, 225, 205, 0.62);
+  color: rgba(226, 236, 244, 0.66);
   text-shadow: 0 1px 8px #000, 0 0 18px #000;
   opacity: 0;
   transition: opacity 2.5s ease;
@@ -474,12 +391,6 @@ footer .logo {
 #sound:focus-visible { color: #eaf8ff; outline: none; }
 #sound[aria-pressed="true"] { color: var(--ice); }
 
-#sound.beckon { animation: beckon 1.6s ease-in-out infinite; }
-@keyframes beckon {
-  0%, 100% { color: var(--dim); }
-  50%      { color: var(--ember); text-shadow: 0 0 12px rgba(196, 87, 42, 0.6); }
-}
-
 @media (orientation: portrait) {
   footer { font-size: 0.68rem; letter-spacing: 0.38em; }
   #sound { right: 1.1rem; }
@@ -491,46 +402,6 @@ footer .logo {
   #sound { top: 0.6rem; }
 }
 
-h1.toll { animation: toll 2.4s ease-out; }
-@keyframes toll {
-  0%   { text-shadow: 0 0 40px rgba(255, 170, 90, 0.9), 0 0 4px #fff; color: #fff3e0; }
-  100% { text-shadow: 0 0 24px rgba(196, 87, 42, 0.18); }
-}
-
-#pawn {
-  position: fixed;
-  z-index: 4;
-  left: 50%;
-  top: calc(50% + clamp(3rem, 7vw, 5.5rem));
-  transform: translate(-50%, 10px);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.6rem;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 1.2s ease, transform 1.2s ease;
-}
-#pawn.show { opacity: 1; transform: translate(-50%, 0); }
-#pawn::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: -5rem -8rem;
-  background: radial-gradient(closest-side, rgba(6, 4, 8, 0.86), rgba(6, 4, 8, 0.6) 55%, transparent);
-}
-#pawn svg {
-  width: clamp(44px, 5vw, 64px);
-  fill: var(--ink);
-  filter: drop-shadow(0 0 14px rgba(196, 87, 42, 0.5));
-}
-#pawn span {
-  font-style: italic;
-  font-size: 1.15rem;
-  color: var(--ink);
-  letter-spacing: 0.06em;
-}
-
 #sparks {
   position: fixed;
   inset: 0;
@@ -540,261 +411,8 @@ h1.toll { animation: toll 2.4s ease-out; }
   pointer-events: none;
 }
 
-#tumbleweed {
-  position: fixed;
-  z-index: 4;
-  left: 0;
-  bottom: 7vh;
-  width: clamp(60px, 7vw, 100px);
-  pointer-events: none;
-  opacity: 0;
-  transform: translateX(-200px);
-  transition: opacity 0.6s;
-}
-#tumbleweed.on { opacity: 0.75; }
-#tumbleweed svg {
-  display: block;
-  fill: none;
-  stroke: #8a6f4d;
-  stroke-width: 1.1;
-  stroke-linecap: round;
-  overflow: visible;
-}
-
-.overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 20;
-  display: grid;
-  place-items: center;
-  background: rgba(5, 4, 3, 0.96);
-  cursor: crosshair;
-  opacity: 0;
-  transition: opacity 0.5s ease;
-  touch-action: manipulation;
-  user-select: none;
-  -webkit-user-select: none;
-}
-.overlay[hidden] { display: none; }
-.duel-open #stage,
-.duel-open #mark,
-.duel-open #sound,
-.duel-open #pawn { visibility: hidden; }
-.overlay.open { opacity: 1; }
-
-.duel-msg {
-  font-style: italic;
-  font-size: clamp(1.3rem, 3.4vw, 2.2rem);
-  letter-spacing: 0.06em;
-  text-align: center;
-  padding: 0 6vw;
-  animation: breathe 2.4s ease-in-out infinite;
-}
-
-.draw-btn {
-  position: absolute;
-  font-family: "IM Fell English SC", Georgia, serif;
-  font-size: clamp(1.6rem, 4vw, 2.6rem);
-  letter-spacing: 0.12em;
-  color: #fff3e0;
-  background: var(--ember);
-  border: 2px solid #f0b27a;
-  padding: 0.45em 0.9em;
-  cursor: crosshair;
-  transform: rotate(var(--tilt, -4deg));
-  box-shadow: 0 0 50px rgba(196, 87, 42, 0.65);
-}
-
-.duel-panel {
-  width: min(92vw, 580px);
-  text-align: center;
-  cursor: default;
-  user-select: text;
-}
-.duel-time {
-  font-size: clamp(2.6rem, 9vw, 4.4rem);
-  color: var(--ember);
-  line-height: 1.1;
-}
-.duel-title {
-  font-style: italic;
-  color: var(--ink);
-  margin: 0.4rem 0 1.4rem;
-}
-
-.duel-form label {
-  display: block;
-  font-family: "IM Fell English SC", Georgia, serif;
-  letter-spacing: 0.3em;
-  font-size: 0.8rem;
-  color: var(--dim);
-  text-transform: uppercase;
-}
-.duel-sign {
-  display: flex;
-  justify-content: center;
-  gap: 0.8rem;
-  margin: 0.5rem 0 1.4rem;
-}
-.duel-sign input {
-  width: 6.5ch;
-  background: transparent;
-  border: none;
-  border-bottom: 1px solid var(--dim);
-  color: var(--ink);
-  font-family: "IM Fell English SC", Georgia, serif;
-  font-size: 1.6rem;
-  letter-spacing: 0.35em;
-  text-align: center;
-  text-transform: uppercase;
-  outline: none;
-}
-.duel-sign input:focus { border-color: var(--ember); }
-
-.ledger {
-  display: flex;
-  align-items: flex-start;
-  gap: 1.8rem;
-}
-.ledger .board { flex: 1; min-width: 0; }
-
-.wanted {
-  position: relative;
-  flex: 0 0 150px;
-  margin: 0.4rem 0 0;
-  padding: 0.9rem 0.8rem 0.8rem;
-  background:
-    radial-gradient(ellipse at 30% 20%, rgba(255, 245, 220, 0.35), transparent 60%),
-    radial-gradient(ellipse at 80% 90%, rgba(90, 60, 30, 0.25), transparent 55%),
-    #d6bf93;
-  color: #3a2716;
-  text-align: center;
-  transform: rotate(-3deg);
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
-  border: 1px solid rgba(58, 39, 22, 0.35);
-}
-.wanted::before {
-  content: "";
-  position: absolute;
-  top: -5px;
-  left: 50%;
-  width: 10px;
-  height: 10px;
-  margin-left: -5px;
-  border-radius: 50%;
-  background: var(--ember);
-  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.5);
-}
-.wanted p { margin: 0; }
-.w-head {
-  font-family: "IM Fell English SC", Georgia, serif;
-  font-size: 1.5rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  line-height: 1;
-  border-bottom: 2px solid #3a2716;
-  padding-bottom: 0.3rem;
-}
-.w-sil {
-  display: block;
-  width: 76px;
-  margin: 0.5rem auto 0.2rem;
-  fill: #3a2716;
-  background: rgba(58, 39, 22, 0.12);
-  border: 1px solid rgba(58, 39, 22, 0.4);
-}
-.w-name {
-  font-family: "IM Fell English SC", Georgia, serif;
-  font-size: 1.25rem;
-  letter-spacing: 0.25em;
-  text-transform: uppercase;
-  margin-top: 0.15rem !important;
-}
-.w-line {
-  font-style: italic;
-  font-size: 0.82rem;
-  line-height: 1.25;
-  margin-top: 0.35rem !important;
-}
-.w-reward {
-  font-family: "IM Fell English SC", Georgia, serif;
-  font-size: 0.68rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  margin-top: 0.5rem !important;
-  border-top: 1px solid rgba(58, 39, 22, 0.5);
-  padding-top: 0.35rem;
-}
-
-@media (max-width: 560px) {
-  .ledger { gap: 0.9rem; }
-  .wanted { flex: 0 0 100px; padding: 0.6rem 0.45rem 0.5rem; }
-  .w-head { font-size: 0.95rem; padding-bottom: 0.2rem; }
-  .w-sil { width: 50px; margin: 0.35rem auto 0.1rem; }
-  .w-name { font-size: 0.85rem; letter-spacing: 0.16em; }
-  .w-line { font-size: 0.64rem; }
-  .w-reward { font-size: 0.52rem; margin-top: 0.35rem !important; padding-top: 0.25rem; }
-  .duel-time { font-size: 2.4rem; }
-  .duel-title { margin: 0.3rem 0 0.9rem; }
-  .duel-sign { margin: 0.4rem 0 0.9rem; }
-  .board h2 { font-size: 0.68rem; letter-spacing: 0.22em; }
-  .board li { font-size: 0.9rem; letter-spacing: 0.08em; grid-template-columns: 1.5rem 1fr auto; padding: 0.2rem 0.2rem; }
-  .duel-actions { margin-top: 1rem; }
-}
-
-.board h2 {
-  font-family: "IM Fell English SC", Georgia, serif;
-  font-weight: 400;
-  font-size: 0.8rem;
-  letter-spacing: 0.4em;
-  text-transform: uppercase;
-  color: var(--dim);
-  margin-bottom: 0.6rem;
-}
-.board ol { list-style: none; }
-.board li {
-  display: grid;
-  grid-template-columns: 2.2rem 1fr auto;
-  padding: 0.25rem 0.4rem;
-  font-family: "IM Fell English SC", Georgia, serif;
-  letter-spacing: 0.15em;
-  border-bottom: 1px solid rgba(217, 201, 168, 0.08);
-  text-align: left;
-}
-.board li span:last-child { text-align: right; }
-.board li.me { color: var(--ember); }
-.board li.empty { display: block; text-align: center; font-family: inherit; font-style: italic; color: var(--dim); }
-
-.duel-actions {
-  display: flex;
-  justify-content: center;
-  gap: 1.6rem;
-  margin-top: 1.6rem;
-}
-.duel-panel button {
-  background: none;
-  border: none;
-  font-family: "IM Fell English SC", Georgia, serif;
-  font-size: 0.85rem;
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
-  color: var(--ink);
-  cursor: pointer;
-  padding: 0.4rem 0;
-  border-bottom: 1px solid transparent;
-}
-.duel-panel button:hover,
-.duel-panel button:focus-visible { color: var(--ember); border-color: var(--ember); outline: none; }
-
 @media (prefers-reduced-motion: reduce) {
-  .grain, .vignette, .cursor, .dot.pulse { animation: none !important; }
-  h1 { filter: none; }
-  .ch { animation-duration: 0.01s; }
-}
-
-body:has(#pawn.show) .copy {
-  opacity: 0;
-  transition: opacity 0.4s ease;
+  .grain, .vignette { animation: none !important; }
 }
 
 @media (prefers-reduced-motion: reduce) {

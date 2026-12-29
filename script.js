@@ -1,20 +1,15 @@
 (() => {
-  const TEXT = "High noon is coming...";
   const $ = (id) => document.getElementById(id);
-  const typeEl = $("type");
-  const line = $("line");
   const mark = $("mark");
   const stage = $("stage");
   const soundBtn = $("sound");
-  const cursor = document.querySelector(".cursor");
   const seams = [...document.querySelectorAll(".seam")];
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const lerp = (a, b, t) => a + (b - a) * t;
 
-  const { west, orbit, field } = window.WORLDS;
-  const sides = ["west", "city", "orbit", "field"].map((id, i) => ({
+  const { orbit, field } = window.WORLDS;
+  const sides = ["city", "orbit", "field"].map((id, i) => ({
     id,
     i,
     art: window.WORLDS[id],
@@ -28,32 +23,32 @@
     box: {},
   }));
 
-  const view = { W: 0, H: 0, portrait: false, cut: [0, 0.25, 0.5, 0.75, 1], aim: [0, 0.25, 0.5, 0.75, 1], side: -1, mx: 0, my: 0, px: 0, py: 0, cx: -999, cy: -999, link: false };
+  const view = { W: 0, H: 0, portrait: false, cut: [0, 0.33, 0.67, 1], aim: [0, 0.33, 0.67, 1], side: -1, mx: 0, my: 0, px: 0, py: 0, cx: -999, cy: -999, link: false };
   let dpr = 1;
 
   const slant = () => (view.portrait ? 0.026 : 0.042);
   const size = () => (view.portrait ? view.H : view.W);
 
   function cuts(f) {
-    const rest = view.portrait ? [0.255, 0.225, 0.225, 0.295] : [0.25, 0.25, 0.25, 0.25];
-    const open = view.portrait ? 0.41 : 0.42;
+    const rest = view.portrait ? [0.335, 0.305, 0.36] : [1 / 3, 1 / 3, 1 / 3];
+    const open = view.portrait ? 0.46 : 0.46;
     const out = [0];
     rest.forEach((r, i) => out.push(out[i] + (f < 0 ? r : i === f ? open : (r * (1 - open)) / (1 - rest[f]))));
-    out[4] = 1;
+    out[3] = 1;
     return out;
   }
 
   function edge(k, t) {
     if (k === 0) return 0;
-    if (k === 4) return size();
+    if (k === 3) return size();
     return (view.cut[k] + slant() * (1 - 2 * t)) * size();
   }
 
   function sideAt(x, y) {
     const main = view.portrait ? y : x;
     const t = view.portrait ? x / view.W : y / view.H;
-    for (let k = 1; k < 4; k++) if (main < edge(k, t)) return k - 1;
-    return 3;
+    for (let k = 1; k < 3; k++) if (main < edge(k, t)) return k - 1;
+    return 2;
   }
 
   function measure() {
@@ -80,7 +75,7 @@
       let z;
       if (portrait) {
         const from = edge(i, 0.32) + (i === 0 ? Math.max(30, H * 0.045) : 0);
-        const to = edge(i + 1, 0.32) - (i === 3 ? 74 : 0);
+        const to = edge(i + 1, 0.32) - (i === 2 ? 74 : 0);
         const room = to - from - k * H * 0.6;
         z = Math.min(1.1, (W * 0.6) / s.nw, (room * 0.86) / (s.nh + cue));
         x = Math.max(18, W * 0.055);
@@ -117,7 +112,7 @@
     if (portrait) {
       const spill = slant() * H * 0.6;
       b.top = cut[s.i] * H - s.y - (s.i ? spill : 0);
-      b.bot = cut[s.i + 1] * H - s.y + (s.i < 3 ? spill : 0);
+      b.bot = cut[s.i + 1] * H - s.y + (s.i < 2 ? spill : 0);
       b.cx = W / 2;
       b.fx = W * 0.77;
       b.vw = W;
@@ -154,10 +149,10 @@
     view.cut = view.aim.slice();
 
     const k = slant();
-    const states = [-1, 0, 1, 2, 3].map(cuts);
+    const states = [-1, 0, 1, 2].map(cuts);
     sides.forEach((s, i) => {
       const lo = i === 0 ? 0 : Math.min(...states.map((q) => q[i])) - k;
-      const hi = i === 3 ? 1 : Math.max(...states.map((q) => q[i + 1])) + k;
+      const hi = i === 2 ? 1 : Math.max(...states.map((q) => q[i + 1])) + k;
       const from = Math.max(0, Math.floor(lo * size()) - 2);
       const to = Math.min(size(), Math.ceil(hi * size()) + 2);
       s.x = view.portrait ? 0 : from;
@@ -215,19 +210,12 @@
     if (e.target.closest && e.target.closest("a")) return;
     const s = sides[i];
     s.art.press(e.clientX - s.x, e.clientY - s.y, boxOf(s));
-    [sfx.strike, sfx.thud, sfx.ping, sfx.kick][i]();
+    [sfx.thud, sfx.ping, sfx.kick][i]();
   });
 
   sides.forEach((s) => s.link.addEventListener("focus", () => setFocus(s.i)));
-  for (const ev of ["pointerenter", "focus"]) {
-    $("t-orbit").addEventListener(ev, () => (orbit.warpTo = 1));
-    $("t-west").addEventListener(ev, () => gust(1.4));
-  }
+  for (const ev of ["pointerenter", "focus"]) $("t-orbit").addEventListener(ev, () => (orbit.warpTo = 1));
   for (const ev of ["pointerleave", "blur"]) $("t-orbit").addEventListener(ev, () => (orbit.warpTo = 0));
-
-  function gust(amount) {
-    west.boost = Math.max(west.boost, amount);
-  }
 
   let last = 0;
   let tick = 0;
@@ -262,7 +250,7 @@
 
     const pull = 1 - Math.pow(0.925, dt * 60);
     let moving = false;
-    for (let k = 1; k < 4; k++) {
+    for (let k = 1; k < 3; k++) {
       const d = view.aim[k] - view.cut[k];
       if (Math.abs(d) > 0.0003) {
         view.cut[k] += d * pull;
@@ -291,7 +279,7 @@
     requestAnimationFrame(frame);
   }
 
-  async function type() {
+  async function intro() {
     await sleep(reduced ? 0 : 350);
     seams.forEach((el) => el.classList.add("on"));
     await sleep(reduced ? 0 : 650);
@@ -300,67 +288,9 @@
     await sleep(reduced ? 0 : 1100);
     mark.classList.add("show");
     soundBtn.classList.add("show");
-
-    for (let i = 0; i < TEXT.length; i++) {
-      const ch = TEXT[i];
-      const span = document.createElement("span");
-      span.className = ch === "." ? "ch dot" : "ch";
-      span.textContent = ch;
-      typeEl.appendChild(span);
-      if (reduced) continue;
-      let delay = 45 + Math.random() * 45;
-      if (ch === " ") delay += 90;
-      if (ch === ".") delay = 300;
-      if (TEXT.slice(i + 1).startsWith("...")) delay += 200;
-      await sleep(delay);
-    }
-
-    await sleep(reduced ? 0 : 400);
-    cursor.classList.add("gone");
-    document.querySelectorAll(".dot").forEach((d) => d.classList.add("pulse"));
-    if (!reduced) scheduleFlicker();
-    window.FF.ready = true;
-    document.dispatchEvent(new Event("ff:ready"));
-  }
-
-  function setLine(text, ellipsis) {
-    typeEl.textContent = "";
-    line.setAttribute("aria-label", text);
-    [...text].forEach((ch, i) => {
-      const s = document.createElement("span");
-      s.className = ellipsis && ch === "." ? "ch dot" : "ch";
-      s.textContent = ch;
-      s.style.animationDelay = `${i * 60}ms`;
-      typeEl.appendChild(s);
-    });
-    if (ellipsis) {
-      setTimeout(() => {
-        typeEl.querySelectorAll(".dot").forEach((d) => {
-          d.style.animationDelay = "";
-          d.classList.add("pulse");
-        });
-      }, text.length * 60 + 1200);
-    }
-  }
-
-  function scheduleFlicker() {
-    setTimeout(() => {
-      line.classList.add("flicker");
-      setTimeout(() => line.classList.remove("flicker"), 400);
-      scheduleFlicker();
-    }, 6000 + Math.random() * 9000);
-  }
-
-  const turb = $("turb");
-  let tt = 0;
-  function shimmer() {
-    tt += 0.004;
-    turb.setAttribute("baseFrequency", `0.012 ${(0.06 + Math.sin(tt) * 0.015).toFixed(4)}`);
-    requestAnimationFrame(shimmer);
   }
 
   let audio = null;
-  let bellHold = false;
   let hissBuf = null;
   const soundOn = () => !!audio && soundBtn.getAttribute("aria-pressed") === "true";
 
@@ -413,7 +343,7 @@
     const verb = ac.createConvolver();
     verb.buffer = impulse(ac, 5, 2.5);
     verb.connect(gain(0.9, master));
-    const rooms = [0, 1, 2, 3].map(() => gain(0, master));
+    const rooms = [0, 1, 2].map(() => gain(0, master));
 
     const noise = ac.createBufferSource();
     noise.buffer = brownNoise(ac, 6);
@@ -423,25 +353,11 @@
     hiss.buffer = hissBuf;
     hiss.loop = true;
 
-    const rushGain = gain(0.25, rooms[0]);
-    const rush = filter("bandpass", 450, 0.7, rushGain);
-    const whistleGain = gain(0, rooms[0]);
-    const whistle = filter("bandpass", 1100, 12, whistleGain);
-    noise.connect(rush);
-    noise.connect(whistle);
-    const drone = gain(0.035, filter("lowpass", 220, 1, rooms[0]));
-    for (const f of [55, 82.4, 55.4]) {
-      const o = ac.createOscillator();
-      o.frequency.value = f;
-      o.connect(drone);
-      o.start();
-    }
+    hiss.connect(filter("bandpass", 2400, 0.35, gain(0.045, rooms[0])));
+    hiss.connect(filter("highpass", 5600, 0.5, gain(0.01, rooms[0])));
+    noise.connect(filter("lowpass", 120, 0.6, gain(0.6, rooms[0])));
 
-    hiss.connect(filter("bandpass", 2400, 0.35, gain(0.045, rooms[1])));
-    hiss.connect(filter("highpass", 5600, 0.5, gain(0.01, rooms[1])));
-    noise.connect(filter("lowpass", 120, 0.6, gain(0.6, rooms[1])));
-
-    const hum = gain(0.05, filter("lowpass", 160, 1, rooms[2]));
+    const hum = gain(0.05, filter("lowpass", 160, 1, rooms[1]));
     [41.2, 61.9, 82.6].forEach((f, i) => {
       const o = ac.createOscillator();
       o.type = i === 2 ? "triangle" : "sine";
@@ -455,9 +371,9 @@
       o.connect(hum);
       o.start();
     });
-    noise.connect(filter("bandpass", 2400, 3, gain(0.02, rooms[2])));
+    noise.connect(filter("bandpass", 2400, 3, gain(0.02, rooms[1])));
 
-    const roar = gain(1, rooms[3]);
+    const roar = gain(1, rooms[2]);
     hiss.connect(filter("bandpass", 560, 0.9, gain(0.07, roar)));
     hiss.connect(filter("bandpass", 1150, 1.4, gain(0.03, roar)));
     noise.connect(filter("lowpass", 240, 0.6, gain(0.35, roar)));
@@ -467,72 +383,16 @@
     audio = { ac, master, verb, rooms, roar };
     applyMix();
 
-    audio.windTimer = setInterval(() => {
-      const t = ac.currentTime;
-      const g = west.gust(performance.now()) - 1;
-      rushGain.gain.setTargetAtTime(0.18 + g * 0.22, t, 0.6);
-      whistleGain.gain.setTargetAtTime(g > 1 ? (g - 1) * 0.05 : 0, t, 0.8);
-      rush.frequency.setTargetAtTime(350 + Math.random() * 350 + g * 120, t, 1.5);
-      whistle.frequency.setTargetAtTime(900 + Math.random() * 600, t, 2);
-      if (field.cheer < 0.1) roar.gain.setTargetAtTime(0.75 + Math.random() * 0.45, t, 1.2);
+    setInterval(() => {
+      if (field.cheer < 0.1) roar.gain.setTargetAtTime(0.75 + Math.random() * 0.45, ac.currentTime, 1.2);
     }, 400);
-
-    audio.bellTimer = setTimeout(tollBells, 3500);
   }
 
   function applyMix() {
     if (!audio) return;
     const t = audio.ac.currentTime;
-    const rest = [0.5, 0.36, 0.42, 0.34];
+    const rest = [0.42, 0.48, 0.38];
     audio.rooms.forEach((g, i) => g.gain.setTargetAtTime(view.side < 0 ? rest[i] : view.side === i ? 1 : 0.07, t, 0.5));
-  }
-
-  function bell(when, pitch) {
-    const { ac, master, verb } = audio;
-    const partials = [
-      [0.5, 0.5, 1],
-      [1, 1, 0.8],
-      [1.19, 0.45, 0.6],
-      [1.5, 0.3, 0.5],
-      [2, 0.35, 0.45],
-      [2.52, 0.2, 0.3],
-      [2.67, 0.15, 0.25],
-      [3.02, 0.1, 0.2],
-      [4.08, 0.06, 0.15],
-    ];
-    const out = ac.createGain();
-    out.gain.value = 0.07;
-    const far = ac.createBiquadFilter();
-    far.type = "lowpass";
-    far.frequency.value = 1800;
-    out.connect(far);
-    const dry = ac.createGain();
-    dry.gain.value = 0.35;
-    far.connect(dry).connect(master);
-    far.connect(verb);
-    for (const [ratio, amp, len] of partials) {
-      const o = ac.createOscillator();
-      const g = ac.createGain();
-      o.frequency.value = pitch * ratio;
-      g.gain.setValueAtTime(0.0001, when);
-      g.gain.exponentialRampToValueAtTime(amp, when + 0.008);
-      g.gain.exponentialRampToValueAtTime(0.0001, when + 0.6 + 7 * len);
-      o.connect(g).connect(out);
-      o.start(when);
-      o.stop(when + 8);
-    }
-  }
-
-  function tollBells() {
-    if (!audio || audio.ac.state !== "running") return;
-    if (bellHold || view.side > 0) {
-      audio.bellTimer = setTimeout(tollBells, 10000);
-      return;
-    }
-    const now = audio.ac.currentTime + 0.05;
-    const tolls = 2 + Math.floor(Math.random() * 3);
-    for (let i = 0; i < tolls; i++) bell(now + i * 3.2, 196);
-    audio.bellTimer = setTimeout(tollBells, 30000 + Math.random() * 30000);
   }
 
   function setSound(on) {
@@ -552,14 +412,11 @@
     clearTimeout(audio.suspendTimer);
     if (soundBtn.getAttribute("aria-pressed") === "true") {
       master.gain.setTargetAtTime(0, ac.currentTime, 0.3);
-      clearTimeout(audio.bellTimer);
       setSound(false);
       audio.suspendTimer = setTimeout(() => ac.suspend(), 1200);
     } else {
       await ac.resume();
-      clearTimeout(audio.bellTimer);
       master.gain.setTargetAtTime(0.9, ac.currentTime, 1.2);
-      audio.bellTimer = setTimeout(tollBells, 3500);
       setSound(true);
     }
   });
@@ -603,13 +460,6 @@
   }
 
   const sfx = {
-    bell(pitch = 196) {
-      if (soundOn()) bell(audio.ac.currentTime + 0.05, pitch);
-    },
-    shot() {
-      burst({ type: "lowpass", from: 5000, to: 300, slide: 0.4, peak: 0.9, fade: 0.45, far: true });
-      tone({ from: 150, to: 40, slide: 0.2, peak: 0.7, attack: 0.004, fade: 0.3 });
-    },
     strike() {
       burst({ type: "highpass", from: 2500, peak: 0.35, fade: 0.15 });
     },
@@ -632,18 +482,57 @@
   };
   field.onGood = sfx.cheer;
 
-  window.FF = {
-    ready: false,
-    line,
-    soundBtn,
-    setLine,
-    soundOn,
-    sfx,
-    gust,
-    holdBells(on) {
-      bellHold = on;
-    },
-  };
+  const sc = document.createElement("canvas");
+  sc.id = "sparks";
+  sc.setAttribute("aria-hidden", "true");
+  document.body.appendChild(sc);
+  const sx = sc.getContext("2d");
+  let sparks = [];
+  let sparking = false;
+
+  function sizeSparks() {
+    const d = Math.min(window.devicePixelRatio || 1, 2);
+    sc.width = innerWidth * d;
+    sc.height = innerHeight * d;
+    sx.setTransform(d, 0, 0, d, 0, 0);
+  }
+
+  function stepSparks() {
+    sx.clearRect(0, 0, innerWidth, innerHeight);
+    sparks = sparks.filter((p) => p.life > 0);
+    sx.lineWidth = 1.4;
+    sx.lineCap = "round";
+    for (const p of sparks) {
+      p.vy += 0.16;
+      p.vx *= 0.985;
+      p.x += p.vx;
+      p.y += p.vy;
+      p.life -= p.decay;
+      const h = Math.max(0, p.life);
+      sx.strokeStyle = `rgba(255, ${Math.round(130 + h * 110)}, ${Math.round(40 + h * 140)}, ${h})`;
+      sx.beginPath();
+      sx.moveTo(p.x, p.y);
+      sx.lineTo(p.x - p.vx * 2.2, p.y - p.vy * 2.2);
+      sx.stroke();
+    }
+    if (sparks.length) requestAnimationFrame(stepSparks);
+    else sparking = false;
+  }
+
+  mark.addEventListener("click", (e) => {
+    for (let i = 0; i < 40; i++) {
+      const a = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.5;
+      const v = 2 + Math.random() * 7;
+      sparks.push({ x: e.clientX, y: e.clientY, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, decay: 0.012 + Math.random() * 0.025 });
+    }
+    sfx.strike();
+    if (!sparking) {
+      sparking = true;
+      requestAnimationFrame(stepSparks);
+    }
+  });
+  window.addEventListener("resize", sizeSparks);
+  sizeSparks();
 
   window.addEventListener("resize", resize);
   resize();
@@ -654,9 +543,6 @@
     });
   }
 
-  if (!reduced) {
-    requestAnimationFrame(frame);
-    requestAnimationFrame(shimmer);
-  }
-  type();
+  if (!reduced) requestAnimationFrame(frame);
+  intro();
 })();
