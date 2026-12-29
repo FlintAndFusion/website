@@ -18,12 +18,12 @@
     "color:#c4572a;font-family:monospace;font-size:13px;line-height:1.2"
   );
   console.log("%cLookin' for something, partner?", "color:#d9c9a8;font-size:15px;font-style:italic");
-  console.log("%cFeelin' quick? Strike the flint three times.", "color:#8a7a62");
+  console.log("%cYou found the first easter egg. Feelin' quick? Strike the flint three times.", "color:#8a7a62");
 
   let keys = "";
   window.addEventListener("keydown", (e) => {
-    if (e.target.closest && e.target.closest("input, textarea")) return;
     if (e.key === "Escape") return duel.close();
+    if (e.target.closest && e.target.closest("input, textarea")) return;
     if (e.key.length !== 1 || e.ctrlKey || e.metaKey || e.altKey) return;
     keys = (keys + e.key.toLowerCase()).slice(-8);
     if (keys.endsWith("draw")) {
